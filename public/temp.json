@@ -1,0 +1,54 @@
+{
+    "user": {
+        "userID": 1426,
+        "FirstName": "",
+        "LastName": "",
+        "Email": "noushinsteigerwald@gmail.com",
+        "Pass": "",
+        "Country": "80",
+        "Phone": "061878212",
+        "MobilePhone": null,
+        "Address": null,
+        "userType": 2,
+        "userRole": "2",
+        "Active": true,
+        "Street": "SÃ¼dliche HauptstraÃŸe",
+        "City": "SchÃ¶neck",
+        "ZipCode": "61137",
+        "Phone2": null,
+        "StreetNo": "22",
+        "state": "essen",
+        "LastLoginTimestamps": null,
+        "LoginPasswordResetDate": null,
+        "Token": "",
+        "TokenDate": "2026-07-16T14:59:24.137",
+        "IsClinic": true,
+        "ClinicName": "ZZRM GmbH",
+        "ClinicBranch": "ZMVZ Plus GmbH",
+        "McenterID": 8,
+        "DistributerID": 4,
+        "IsEmailVerified": true,
+        "PwsID": "12333c18-05b8-41b3-a232-c8e894dfd939",
+        "MovexID": "DE224775",
+        "DistributerManageType": null,
+        "CreatedDate": "2026-07-08T09:36:11.36",
+        "IsProUser": false,
+        "LanguageCode": null
+    },
+    "surgeons": [
+        {
+            "id": 710,
+            "clinic_user_id": 1426,
+            "first_name": null,
+            "last_name": null,
+            "active": true
+        },
+        {
+            "id": 711,
+            "clinic_user_id": 1426,
+            "first_name": "Noushin",
+            "last_name": "Steigerwald",
+            "active": true
+        }
+    ]
+}

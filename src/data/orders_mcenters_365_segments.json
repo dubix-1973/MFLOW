@@ -1,0 +1,93 @@
+{
+  "TotalCount": 2336,
+  "Params": {
+    "UiSection": 1,
+    "StatMetricId": 1,
+    "StatSegmentId": 2,
+    "TimePeriod": 3,
+    "Year": 2025,
+    "SegementsOptions": []
+  },
+  "StatRecords": [
+    {
+      "StatDate": "0001-01-01T00:00:00",
+      "StatMetricId": 1,
+      "StatSegmentId": 2,
+      "SegmentValue": 21,
+      "RecordCount": 927,
+      "PCT": 39.68
+    },
+    {
+      "StatDate": "0001-01-01T00:00:00",
+      "StatMetricId": 1,
+      "StatSegmentId": 2,
+      "SegmentValue": 226,
+      "RecordCount": 517,
+      "PCT": 22.13
+    },
+    {
+      "StatDate": "0001-01-01T00:00:00",
+      "StatMetricId": 1,
+      "StatSegmentId": 2,
+      "SegmentValue": 80,
+      "RecordCount": 471,
+      "PCT": 20.16
+    },
+    {
+      "StatDate": "0001-01-01T00:00:00",
+      "StatMetricId": 1,
+      "StatSegmentId": 2,
+      "SegmentValue": 30,
+      "RecordCount": 207,
+      "PCT": 8.86
+    },
+    {
+      "StatDate": "0001-01-01T00:00:00",
+      "StatMetricId": 1,
+      "StatSegmentId": 2,
+      "SegmentValue": 104,
+      "RecordCount": 196,
+      "PCT": 8.39
+    },
+    {
+      "StatDate": "0001-01-01T00:00:00",
+      "StatMetricId": 1,
+      "StatSegmentId": 2,
+      "SegmentValue": 150,
+      "RecordCount": 8,
+      "PCT": 0.34
+    },
+    {
+      "StatDate": "0001-01-01T00:00:00",
+      "StatMetricId": 1,
+      "StatSegmentId": 2,
+      "SegmentValue": 14,
+      "RecordCount": 5,
+      "PCT": 0.21
+    },
+    {
+      "StatDate": "0001-01-01T00:00:00",
+      "StatMetricId": 1,
+      "StatSegmentId": 2,
+      "SegmentValue": 56,
+      "RecordCount": 3,
+      "PCT": 0.13
+    },
+    {
+      "StatDate": "0001-01-01T00:00:00",
+      "StatMetricId": 1,
+      "StatSegmentId": 2,
+      "SegmentValue": 38,
+      "RecordCount": 1,
+      "PCT": 0.04
+    },
+    {
+      "StatDate": "0001-01-01T00:00:00",
+      "StatMetricId": 1,
+      "StatSegmentId": 2,
+      "SegmentValue": 54,
+      "RecordCount": 1,
+      "PCT": 0.04
+    }
+  ]
+}

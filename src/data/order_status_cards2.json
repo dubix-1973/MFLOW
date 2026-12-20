@@ -1,0 +1,89 @@
+{
+  "TotalCount": 17553,
+  "StatusCards": [
+    {
+      "StatusID": 1,
+      "StatusName": "Created",
+      "Total": 497,
+      "PCT": 2.83
+    },
+    {
+      "StatusID": 2,
+      "StatusName": "Planned",
+      "Total": 1065,
+      "PCT": 6.07
+    },
+    {
+      "StatusID": 3,
+      "StatusName": "Approved",
+      "Total": 89,
+      "PCT": 0.51
+    },
+    {
+      "StatusID": 4,
+      "StatusName": "Produced",
+      "Total": 195,
+      "PCT": 1.11
+    },
+    {
+      "StatusID": 5,
+      "StatusName": "Shipped",
+      "Total": 12499,
+      "PCT": 71.21
+    },
+    {
+      "StatusID": 6,
+      "StatusName": "Cancelled",
+      "Total": 2079,
+      "PCT": 11.84
+    },
+    {
+      "StatusID": 7,
+      "StatusName": "OnHold",
+      "Total": 192,
+      "PCT": 1.09
+    },
+    {
+      "StatusID": 8,
+      "StatusName": "Done",
+      "Total": 568,
+      "PCT": 3.24
+    },
+    {
+      "StatusID": 9,
+      "StatusName": "Rejected",
+      "Total": 5,
+      "PCT": 0.03
+    },
+    {
+      "StatusID": 10,
+      "StatusName": "Draft",
+      "Total": 4,
+      "PCT": 0.02
+    },
+    {
+      "StatusID": 11,
+      "StatusName": "Designed",
+      "Total": 298,
+      "PCT": 1.7
+    },
+    {
+      "StatusID": 12,
+      "StatusName": "Accepted",
+      "Total": 53,
+      "PCT": 0.3
+    },
+    {
+      "StatusID": 21,
+      "StatusName": "WaitForApp",
+      "Total": 1,
+      "PCT": 0.01
+    },
+    {
+      "StatusID": 22,
+      "StatusName": "InProd",
+      "Total": 8,
+      "PCT": 0.05
+    }
+  ]
+}

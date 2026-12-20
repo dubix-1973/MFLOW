@@ -1,0 +1,22 @@
+{
+    "settings":{
+        "title":""        
+    },
+    "levels":[
+        {"index":0,"title":"MCenters"},
+        {"index":1,"title":"Users"},
+        {"index":2,"title":"Orders"},
+        {"index":3,"title":"Files"}
+    ],
+    "items":[
+        {"node_id":100,"parent_id":-1,"item_id":1000,"name":"Dentsply Hasselt","desc":"","icon":"iconname"},
+        {"node_id":110,"parent_id":100,"item_id":1002,"name":"name of user","desc":"","icon":"iconname"},
+        {"node_id":111,"parent_id":100,"item_id":1002,"name":"name of user","desc":"","icon":"iconname"},
+        {"node_id":112,"parent_id":100,"item_id":1002,"name":"name of user","desc":"","icon":"iconname"},
+        {"node_id":113,"parent_id":100,"item_id":1002,"name":"name of user","desc":"","icon":"iconname"},
+
+
+        {"node_id":101,"parent_id":-1,"item_id":1001,"name":"MCENTER USA","desc":"","icon":"iconname"},
+        {"node_id":102,"parent_id":-1,"item_id":1002,"name":"MCENTER HQ","desc":"","icon":"iconname"}
+    ]
+}

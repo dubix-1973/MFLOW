@@ -1,0 +1,204 @@
+{
+  "Params": {
+    "UiSection": 1,
+    "StatMetricId": 1,
+    "StatSegmentId": 2,
+    "TimePeriod": 3,
+    "Year": 2025,
+    "SegementsOptions": []
+  },
+  "Segments": {
+    "ListDescription": "Segments List",
+    "TotalCount": 2307,
+    "DateGroupType": null,
+    "Params": null,
+    "StatRecords": [
+      {
+        "StatDate": "0001-01-01T00:00:00",
+        "StatMetricId": 1,
+        "StatSegmentId": 2,
+        "SegmentValue": 21,
+        "RecordCount": 917,
+        "PCT": 39.75
+      },
+      {
+        "StatDate": "0001-01-01T00:00:00",
+        "StatMetricId": 1,
+        "StatSegmentId": 2,
+        "SegmentValue": 226,
+        "RecordCount": 515,
+        "PCT": 22.32
+      },
+      {
+        "StatDate": "0001-01-01T00:00:00",
+        "StatMetricId": 1,
+        "StatSegmentId": 2,
+        "SegmentValue": 80,
+        "RecordCount": 463,
+        "PCT": 20.07
+      },
+      {
+        "StatDate": "0001-01-01T00:00:00",
+        "StatMetricId": 1,
+        "StatSegmentId": 2,
+        "SegmentValue": 30,
+        "RecordCount": 205,
+        "PCT": 8.89
+      },
+      {
+        "StatDate": "0001-01-01T00:00:00",
+        "StatMetricId": 1,
+        "StatSegmentId": 2,
+        "SegmentValue": 104,
+        "RecordCount": 189,
+        "PCT": 8.19
+      },
+      {
+        "StatDate": "0001-01-01T00:00:00",
+        "StatMetricId": 1,
+        "StatSegmentId": 2,
+        "SegmentValue": 150,
+        "RecordCount": 8,
+        "PCT": 0.35
+      },
+      {
+        "StatDate": "0001-01-01T00:00:00",
+        "StatMetricId": 1,
+        "StatSegmentId": 2,
+        "SegmentValue": 14,
+        "RecordCount": 5,
+        "PCT": 0.22
+      },
+      {
+        "StatDate": "0001-01-01T00:00:00",
+        "StatMetricId": 1,
+        "StatSegmentId": 2,
+        "SegmentValue": 56,
+        "RecordCount": 3,
+        "PCT": 0.13
+      },
+      {
+        "StatDate": "0001-01-01T00:00:00",
+        "StatMetricId": 1,
+        "StatSegmentId": 2,
+        "SegmentValue": 38,
+        "RecordCount": 1,
+        "PCT": 0.04
+      },
+      {
+        "StatDate": "0001-01-01T00:00:00",
+        "StatMetricId": 1,
+        "StatSegmentId": 2,
+        "SegmentValue": 54,
+        "RecordCount": 1,
+        "PCT": 0.04
+      }
+    ]
+  },
+  "Graphs": [
+  {
+    "ListDescription": "Dates list for all",
+    "TotalCount": 2307,
+    "DateGroupType": "Month",
+    "Params": null,
+    "StatRecords": [
+      {
+        "StatDate": "2025-09-01T00:00:00",
+        "StatMetricId": 1,
+        "StatSegmentId": 2,
+        "SegmentValue": 0,
+        "RecordCount": 230,
+        "PCT": 9.97
+      },
+      {
+        "StatDate": "2025-10-01T00:00:00",
+        "StatMetricId": 1,
+        "StatSegmentId": 2,
+        "SegmentValue": 0,
+        "RecordCount": 192,
+        "PCT": 8.32
+      },
+      {
+        "StatDate": "2025-11-01T00:00:00",
+        "StatMetricId": 1,
+        "StatSegmentId": 2,
+        "SegmentValue": 0,
+        "RecordCount": 227,
+        "PCT": 9.84
+      },
+      {
+        "StatDate": "2025-12-01T00:00:00",
+        "StatMetricId": 1,
+        "StatSegmentId": 2,
+        "SegmentValue": 0,
+        "RecordCount": 156,
+        "PCT": 6.76
+      },
+      {
+        "StatDate": "2026-01-01T00:00:00",
+        "StatMetricId": 1,
+        "StatSegmentId": 2,
+        "SegmentValue": 0,
+        "RecordCount": 212,
+        "PCT": 9.19
+      },
+      {
+        "StatDate": "2026-02-01T00:00:00",
+        "StatMetricId": 1,
+        "StatSegmentId": 2,
+        "SegmentValue": 0,
+        "RecordCount": 209,
+        "PCT": 9.06
+      },
+      {
+        "StatDate": "2026-03-01T00:00:00",
+        "StatMetricId": 1,
+        "StatSegmentId": 2,
+        "SegmentValue": 0,
+        "RecordCount": 249,
+        "PCT": 10.79
+      },
+      {
+        "StatDate": "2026-04-01T00:00:00",
+        "StatMetricId": 1,
+        "StatSegmentId": 2,
+        "SegmentValue": 0,
+        "RecordCount": 213,
+        "PCT": 9.23
+      },
+      {
+        "StatDate": "2026-05-01T00:00:00",
+        "StatMetricId": 1,
+        "StatSegmentId": 2,
+        "SegmentValue": 0,
+        "RecordCount": 199,
+        "PCT": 8.63
+      },
+      {
+        "StatDate": "2026-06-01T00:00:00",
+        "StatMetricId": 1,
+        "StatSegmentId": 2,
+        "SegmentValue": 0,
+        "RecordCount": 201,
+        "PCT": 8.71
+      },
+      {
+        "StatDate": "2026-07-01T00:00:00",
+        "StatMetricId": 1,
+        "StatSegmentId": 2,
+        "SegmentValue": 0,
+        "RecordCount": 198,
+        "PCT": 8.58
+      },
+      {
+        "StatDate": "2026-08-01T00:00:00",
+        "StatMetricId": 1,
+        "StatSegmentId": 2,
+        "SegmentValue": 0,
+        "RecordCount": 21,
+        "PCT": 0.91
+      }
+    ]
+  }
+  ]
+}
