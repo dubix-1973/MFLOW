@@ -57,6 +57,7 @@ const getInitials = computed(() =>
 )
 
 //TEMP  DATA
+const showRightInfo = ref(false)
 const methods = ref([{name:'ADA',id:1},{name:'FDI',id:2}]) 
 const pickedMethod = ref(1)
 const platforms  = ref([{name:'MIS SEVEN',id:1},{name:'MIS C1',id:2},{name:'MIS V3',id:3},{name:'MIS LYNX',id:11}]) 
@@ -250,8 +251,8 @@ const checkTest1 = ref(false)
 
             </div>
 
-            <div class="rightInfo">
-                <SectionCard iconColor="#55bef4">
+            <div class="rightInfo" >
+                <SectionCard iconColor="#55bef4" v-if="showRightInfo">
                     <template #icon><Toolbox :size="13"></Toolbox></template>
                     <template #title>Surgical Kits & Implant Defaults</template>
                     <template #subtitle>Pre-select sleeve sizes & MIS drills for all new orders</template>
