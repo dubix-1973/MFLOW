@@ -5,6 +5,8 @@
     import { useAuthStore } from '@/stores/auth'
     import AdminLayout from './AdminLayout.vue'
     import ClientLayout from './ClientLayout.vue'
+    import PublicLayout from './PublicLayout.vue'
+    
     const auth = useAuthStore()
     const layout = computed(() => (auth.viewMode === 'admin' ? AdminLayout : ClientLayout))
 </script>

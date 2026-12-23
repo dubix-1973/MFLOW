@@ -42,10 +42,6 @@ const userStateName = computed(() =>
   optionsStore.getStateName(auth.user?.data?.State, '')
 )
 
-
-
-
-
 const getInitials = computed(() =>
   getFullName.value
     .replace(/^dr\.?\s+/i, "")                      // ignore a leading "Dr."

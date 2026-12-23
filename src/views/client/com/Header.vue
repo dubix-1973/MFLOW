@@ -12,7 +12,9 @@ const auth = useAuthStore()
 const route = useRoute()
 const router = useRouter()
 
-const showCreateOrder = computed(() => route.name !== 'order')
+const showCreateOrder = computed(() => route.name !== 'order' && auth.isAuthenticated === true)
+const isLoggedIn = computed(() => auth.isAuthenticated === true)
+
 
 
 const {
@@ -29,6 +31,7 @@ const {
     type: Object,
     default: () => ({ name: "", specialty: "" }) // { name, specialty, initials? }
   },
+  showControls: { type: Boolean, default: true},
   language: { type: String, default: "EN" },
   languages: { type: Array, default: () => ["EN", "DE", "ES", "FR", "RU", "PL", "HE"] },
   hasNotifications: { type: Boolean, default: false }
@@ -46,6 +49,7 @@ const openMenu = ref(null); // 'language' | 'user' | null
 const root = ref(null);
 
 const initials = computed(() => {
+  if(user==null) return ''
   if (user.initials) return user.initials;
   const words = (user.name || "")
     .replace(/^dr\.?\s+/i, "")
@@ -105,7 +109,7 @@ onBeforeUnmount(() => {
       </slot>
     </div>
 
-    <div class="app-header__right">
+    <div class="app-header__right" v-if="isLoggedIn===true && showControls===true">
           <UxButton theme="blue" @click="emit('new-order')" v-if="showCreateOrder">
             <template #icon><Plus :size="16"  /></template>
             Create Order

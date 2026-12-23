@@ -5,29 +5,43 @@
     :class="[`autocomplete--${variant}`, `autocomplete--${size}`, `autocomplete--rounded-${rounded}`]"
     :style="cssVars"
   >
-    <label v-if="label" class="autocomplete__label">{{ label }}</label>
+    <label v-if="label" class="autocomplete__label">
+      {{ label }}
+      <div class="label_right">
+        <slot name="labelR"></slot>
+      </div>
+    </label>
 
-    <div class="autocomplete__field" :class="{ 'autocomplete__field--readonly': readonly }">
+    <div
+      class="autocomplete__field"
+      :class="{
+        'autocomplete__field--readonly': readonly,
+        'autocomplete__field--disabled': disabled,
+      }"
+    >
       <input
-        :readonly="readonly"
         ref="inputEl"
+        v-model="query"
         :type="type"
+        :disabled="disabled"
+        :readonly="readonly"
         class="autocomplete__input"
         :placeholder="placeholder"
-        v-model="query"
         role="combobox"
         aria-autocomplete="list"
         :aria-expanded="open"
-        @focus="onFocus"
+        @blur="onBlur"
+        @focus="openDropdown"
+        @click="openDropdown"
         @input="onInput"
         @keydown="onKeydown"
         @keyup="onKeyup"
       />
       <button
-        v-if="query && clearable && !readonly"
+        v-if="query && clearable && !readonly && !disabled"
         type="button"
         class="autocomplete__clear"
-        :class="['acom_mode_'+mode]"
+        :class="['acom_mode_' + mode]"
         aria-label="Clear"
         @click="clearSelection"
       >
@@ -50,10 +64,11 @@
     <transition name="autocomplete-fade">
       <ul
         v-if="mode === 'autocomplete' && open"
-        ref="listEl"
         class="autocomplete__list"
         :class="`autocomplete__list--${placement}`"
         role="listbox"
+        @mousedown.prevent
+        @click.prevent.stop
       >
         <li
           v-for="(option, i) in filteredOptions"
@@ -66,7 +81,7 @@
           }"
           role="option"
           :aria-selected="selected && selected.value === option.value"
-          @mousedown.prevent="!option.disabled && selectOption(option)"
+          @click="selectOption(option)"
           @mouseenter="activeIndex = i"
         >
           <slot name="option" :option="option">
@@ -94,12 +109,12 @@ import { ref, computed, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
 const props = defineProps({
   mode: { type: String, default: 'autocomplete' }, // 'autocomplete' | 'text'
 
-  options: { type: Array, default: () => [] }, // raw list, same as ConfigDropdown
+  options: { type: Array, default: () => [] },
   labelKey: { type: String, default: 'label' },
   valueKey: { type: String, default: 'value' },
   disabledKey: { type: String, default: 'disabled' },
-  modelValue: { type: [String, Number, null], default: null }, // option's value in autocomplete mode, or the raw string in text mode
-  type:{ type: String, default: 'text' },// text | password
+  modelValue: { type: [String, Number, null], default: null },
+  type: { type: String, default: 'text' }, // text | password
   // optional first entry, e.g. { value: -1, label: 'All' }
   showFirstOption: { type: Boolean, default: false },
   firstOptionLabel: { type: String, default: 'All' },
@@ -110,10 +125,10 @@ const props = defineProps({
   emptyText: { type: String, default: 'No matches' },
   clearable: { type: Boolean, default: true },
   readonly: { type: Boolean, default: false },
+  disabled: { type: Boolean, default: false },
   minChars: { type: Number, default: 0 }, // chars required before list opens
   filterFn: { type: Function, default: null }, // custom (query, options) => options
 
-  // --- look & feel configuration (same knobs as ConfigDropdown) ---
   variant: { type: String, default: 'outline' }, // 'outline' | 'filled' | 'underline'
   size: { type: String, default: 'md' }, // 'sm' | 'md' | 'lg'
   rounded: { type: String, default: 'md' }, // 'none' | 'sm' | 'md' | 'full'
@@ -125,12 +140,12 @@ const props = defineProps({
   maxHeight: { type: String, default: '240px' },
 })
 
-const emit = defineEmits(['update:modelValue', 'change','onKeydown','onKeyup'])
-
+const emit = defineEmits([
+  'update:modelValue', 'change', 'enter', 'clearText', 'onKeydown', 'onKeyup', 'onBlur',
+])
 
 const rootEl = ref(null)
 const inputEl = ref(null)
-const listEl = ref(null)
 const open = ref(false)
 const activeIndex = ref(-1)
 const query = ref('')
@@ -181,7 +196,7 @@ const cssVars = computed(() => {
   return vars
 })
 
-// keep the input text in sync with the selected option (e.g. when modelValue changes externally)
+// keep the input text in sync with modelValue
 watch(
   () => props.modelValue,
   (val) => {
@@ -194,19 +209,32 @@ watch(
   { immediate: true }
 )
 
+// options often arrive after modelValue (API call)
+watch(
+  () => selected.value?.label,
+  (label) => {
+    if (props.mode !== 'text' && !open.value) query.value = label ?? ''
+  }
+)
+
+watch(() => props.disabled, (isDisabled) => {
+  if (isDisabled) closeDropdown()
+})
+
 function highlight(label) {
+  const text = String(label)
   const q = query.value.trim()
-  if (!q) return label
-  const idx = String(label).toLowerCase().indexOf(q.toLowerCase())
-  if (idx === -1) return label
-  const before = label.slice(0, idx)
-  const match = label.slice(idx, idx + q.length)
-  const after = label.slice(idx + q.length)
+  if (!q) return text
+  const idx = text.toLowerCase().indexOf(q.toLowerCase())
+  if (idx === -1) return text
+  const before = text.slice(0, idx)
+  const match = text.slice(idx, idx + q.length)
+  const after = text.slice(idx + q.length)
   return `${before}<mark class="autocomplete__match">${match}</mark>${after}`
 }
 
-function onFocus() {
-  if (props.mode === 'text' || props.readonly) return
+function openDropdown() {
+  if (props.mode === 'text' || props.readonly || props.disabled || open.value) return
   open.value = true
   activeIndex.value = Math.max(
     0,
@@ -215,8 +243,7 @@ function onFocus() {
 }
 
 function onInput() {
-  if (props.mode === 'text') 
-  {
+  if (props.mode === 'text') {
     emit('update:modelValue', query.value)
     emit('change', query.value)
     return
@@ -226,16 +253,17 @@ function onInput() {
 }
 
 function selectOption(option) {
+  if (option.disabled) return
+  // close first, so an error in a parent handler can't leave the list open
+  closeDropdown()
+  query.value = option.label
   emit('update:modelValue', option.value)
   emit('change', option)
-  query.value = option.label
-  closeDropdown()
 }
 
 function clearSelection() {
   query.value = ''
-  if (props.mode === 'text') 
-  {
+  if (props.mode === 'text') {
     emit('update:modelValue', '')
     emit('change', '')
     emit('clearText')
@@ -243,7 +271,7 @@ function clearSelection() {
     emit('update:modelValue', -1)
     emit('change', -1)
   }
-  nextTick(() => inputEl.value && inputEl.value.focus())
+  nextTick(() => inputEl.value?.focus())
 }
 
 function closeDropdown() {
@@ -261,72 +289,65 @@ function moveActive(dir) {
   activeIndex.value = next
 }
 
-function onKeyup(e)
-{
+function onKeyup() {
   emit('onKeyup')
 }
 
-function onKeydown(e) {
+// leaving the field (Tab, click elsewhere) closes the list and reverts unpicked text
+function onBlur() {
+  if (props.mode !== 'text') {
+    closeDropdown()
+    query.value = selected.value ? selected.value.label : ''
+  }
+  emit('onBlur')
+}
 
+function onKeydown(e) {
   if (props.mode === 'text') {
     emit('onKeydown')
     if (e.key === 'Enter') {
       emit('enter', query.value)
-      inputEl.value && inputEl.value.blur()
+      inputEl.value?.blur()
     } else if (e.key === 'Escape') {
-      inputEl.value && inputEl.value.blur()
+      inputEl.value?.blur()
     }
     return
-  }  
+  }
+
+  if (props.readonly) return
 
   if (e.key === 'ArrowDown') {
     e.preventDefault()
-    if (!open.value) {
-      open.value = true
-    } else {
-      moveActive(1)
-    }
+    if (!open.value) openDropdown()
+    else moveActive(1)
   } else if (e.key === 'ArrowUp') {
     e.preventDefault()
     if (open.value) moveActive(-1)
-  } else if (e.key === 'Enter') {
+  } else if (e.key === 'Enter' && open.value) {
     e.preventDefault()
     const opt = filteredOptions.value[activeIndex.value]
-    if (opt && !opt.disabled) selectOption(opt)
+    if (opt) selectOption(opt)
   } else if (e.key === 'Escape') {
     closeDropdown()
   }
 }
 
 function onClickOutside(e) {
-  if (rootEl.value && !rootEl.value.contains(e.target)) {
-    closeDropdown()
-    if (props.mode !== 'text') {
-      // revert text to the actual selection if the user typed something and clicked away without picking
-      query.value = selected.value ? selected.value.label : ''
-    }
-  }
+  if (rootEl.value && !rootEl.value.contains(e.target)) closeDropdown()
 }
 
-onMounted(() => {
-  document.addEventListener('mousedown', onClickOutside)
-})
-
-onBeforeUnmount(() => {
-  document.removeEventListener('mousedown', onClickOutside)
-})
+onMounted(() => document.addEventListener('mousedown', onClickOutside))
+onBeforeUnmount(() => document.removeEventListener('mousedown', onClickOutside))
 </script>
 
 <style>
-  .autocomplete__match {
-    /* background: color-mix(in srgb, var(--uxAccentText) 30%, transparent) !important; */
-    background-color: #269cc7 !important;
-    color: #fff !important;
-    border-radius: 3px;
-    padding: 0 1px;
-  }
+.autocomplete__match {
+  background-color: #269cc7 !important;
+  color: #fff !important;
+  border-radius: 3px;
+  padding: 0 1px;
+}
 </style>
-
 
 <style scoped>
 .autocomplete {
@@ -344,7 +365,10 @@ onBeforeUnmount(() => {
   font-weight: 500;
   color: var(--ui-text);
   opacity: 0.75;
+  width: 100%;
+  position: relative;
 }
+.label_right { position: absolute; right: 0; bottom: 0; }
 
 .autocomplete__field {
   position: relative;
@@ -355,17 +379,13 @@ onBeforeUnmount(() => {
   border: 1px solid var(--ui-border);
   transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
 }
-
 .autocomplete__field:focus-within {
   border-color: var(--uxAccentText);
   box-shadow: 0 0 0 4px color-mix(in srgb, var(--uxAccentText) 8%, transparent);
 }
+.autocomplete__field input { width: 100%; }
 
-.autocomplete__field input{
-  width: 100%;
-}
-
-/* //////////////// READONLY STYLES ///////////////////////// */
+/* readonly */
 .autocomplete__field--readonly {
   background: color-mix(in srgb, var(--ui-border) 20%, var(--ui-bg));
   cursor: default;
@@ -374,10 +394,7 @@ onBeforeUnmount(() => {
   border-color: var(--ui-border);
   box-shadow: none;
 }
-.autocomplete__field--readonly .autocomplete__input {
-  cursor: default;
-}
-
+.autocomplete__field--readonly .autocomplete__input { cursor: default; }
 
 .autocomplete__input {
   flex: 1;
@@ -388,11 +405,7 @@ onBeforeUnmount(() => {
   color: var(--ui-text);
   font: inherit;
 }
-
-.autocomplete__input::placeholder {
-  color: var(--ui-text);
-  opacity: 0.5;
-}
+.autocomplete__input::placeholder { color: var(--ui-text); opacity: 0.5; }
 
 .autocomplete__clear {
   right: 30px;
@@ -408,13 +421,8 @@ onBeforeUnmount(() => {
   padding: 2px;
   flex-shrink: 0;
 }
-.autocomplete__clear:hover {
-  opacity: 0.9;
-}
-.autocomplete__clear.acom_mode_text
-{
-  right: 10px;
-}
+.autocomplete__clear:hover { opacity: 0.9; }
+.autocomplete__clear.acom_mode_text { right: 10px; }
 
 .autocomplete__chevron {
   flex-shrink: 0;
@@ -423,11 +431,9 @@ onBeforeUnmount(() => {
   margin-left: 4px;
   transition: transform 0.15s ease;
 }
-.autocomplete__chevron--open {
-  transform: rotate(180deg);
-}
+.autocomplete__chevron--open { transform: rotate(180deg); }
 
-/* --- size variants --- */
+/* sizes */
 .autocomplete--sm .autocomplete__field { padding: 4px 8px; }
 .autocomplete--sm .autocomplete__input { font-size: 12px; padding: 2px 0; }
 .autocomplete--md .autocomplete__field { padding: 6px 10px; }
@@ -435,25 +441,22 @@ onBeforeUnmount(() => {
 .autocomplete--lg .autocomplete__field { padding: 9px 14px; }
 .autocomplete--lg .autocomplete__input { font-size: 16px; padding: 4px 0; }
 
-/* --- rounded variants --- */
+/* rounded */
 .autocomplete--rounded-none .autocomplete__field, .autocomplete--rounded-none .autocomplete__list { border-radius: 0; }
 .autocomplete--rounded-sm .autocomplete__field, .autocomplete--rounded-sm .autocomplete__list { border-radius: 6px; }
 .autocomplete--rounded-md .autocomplete__field, .autocomplete--rounded-md .autocomplete__list { border-radius: 10px; }
 .autocomplete--rounded-full .autocomplete__field { border-radius: var(--uxBorderRadius); }
 .autocomplete--rounded-full .autocomplete__list { border-radius: 16px; }
 
-/* --- style variants --- */
+/* variants */
 .autocomplete--filled .autocomplete__field {
-  /* background: color-mix(in srgb, var(--ui-border) 25%, var(--ui-bg)); */
   border-color: var(--uxBorderColor);
   background-color: var(--uxBackgroundColor);
 }
-
 .autocomplete--outline .autocomplete__field {
   background: var(--ui-bg);
   border-color: var(--ui-border);
 }
-
 .autocomplete--underline .autocomplete__field {
   border: none;
   border-bottom: 2px solid var(--ui-border);
@@ -465,6 +468,14 @@ onBeforeUnmount(() => {
   box-shadow: none;
   border-color: var(--ui-accent);
 }
+
+/* disabled (after the variants so it wins) */
+.autocomplete .autocomplete__field.autocomplete__field--disabled {
+  opacity: 0.55;
+  background: color-mix(in srgb, var(--ui-border, #cbd5e1) 30%, var(--ui-bg, #fff));
+  cursor: not-allowed;
+}
+.autocomplete__field--disabled .autocomplete__input { cursor: not-allowed; }
 
 .autocomplete__list {
   position: absolute;
@@ -478,15 +489,10 @@ onBeforeUnmount(() => {
   border: 1px solid var(--uxBorderColor);
   box-shadow: 0 10px 24px -8px rgba(0, 0, 0, 0.18);
   max-height: var(--ui-max-height);
-  overflow-y: auto; 
+  overflow-y: auto;
 }
-
-.autocomplete__list--bottom {
-  top: calc(100% + 6px);
-}
-.autocomplete__list--top {
-  bottom: calc(100% + 6px);
-}
+.autocomplete__list--bottom { top: calc(100% + 6px); }
+.autocomplete__list--top { bottom: calc(100% + 6px); }
 
 .autocomplete__option {
   display: flex;
@@ -499,43 +505,16 @@ onBeforeUnmount(() => {
   cursor: pointer;
   font-size: 14px;
 }
+.autocomplete__option--active { background: color-mix(in srgb, var(--uxAccentText) 12%, transparent); }
+.autocomplete__option--selected { color: var(--uxAccentText); font-weight: 600; }
+.autocomplete__option--disabled { opacity: 0.4; cursor: not-allowed; }
 
-.autocomplete__option--active {
-  background: color-mix(in srgb, var(--uxAccentText) 12%, transparent);
-}
-
-.autocomplete__option--selected {
-  color: var(--uxAccentText);
-  font-weight: 600;
-}
-
-.autocomplete__option--disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-
-
-
-
-.autocomplete__check {
-  color: var(--ui-accent);
-  flex-shrink: 0;
-}
-
-.autocomplete__empty {
-  padding: 10px;
-  font-size: 13px;
-  opacity: 0.6;
-  text-align: center;
-}
+.autocomplete__check { color: var(--ui-accent); flex-shrink: 0; }
+.autocomplete__empty { padding: 10px; font-size: 13px; opacity: 0.6; text-align: center; }
 
 .autocomplete-fade-enter-active,
-.autocomplete-fade-leave-active {
-  transition: opacity 0.12s ease, transform 0.12s ease;
-}
+.autocomplete-fade-leave-active { transition: opacity 0.12s ease, transform 0.12s ease; }
+.autocomplete-fade-leave-active { pointer-events: none; }
 .autocomplete-fade-enter-from,
-.autocomplete-fade-leave-to {
-  opacity: 0;
-  transform: translateY(-4px);
-}
+.autocomplete-fade-leave-to { opacity: 0; transform: translateY(-4px); }
 </style>

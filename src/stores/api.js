@@ -66,7 +66,6 @@ export function uploadFileApi(endpoint, file, onProgress)
 
 export async function requestApiFile(endpoint) 
 {
-
   const headers = {
     'Access-Control-Allow-Origin': '*',
     'Content-Type': 'application/json',
@@ -96,8 +95,8 @@ export async function requestApiFile(endpoint)
   }  
 }
 
-export async function requestApi(endpoint, payload = null, method = 'GET') {
-  
+
+export async function requestApi(endpoint, payload = null, method = 'GET') {  
   const auth = useAuthStore()
   
   const headers = {

@@ -4,6 +4,15 @@ import { useAuthStore } from '../stores/auth'
 export const homeByRole = { admin: 'home', client: 'main' }
 
 const routes = [
+  // Public pages (no auth needed), wrapped in PublicLayout
+  {
+    path: '/',
+    component: () => import('../layouts/PublicLayout.vue'),
+    children: [
+      { path: 'register',     name: 'register', component: () => import('../views/Register.vue'), meta: { title: 'Register', public: true } },
+      { path: 'legend',      name: 'legend', component: () => import('../views/Legend.vue'),meta: { title: 'Legend',public: true } },
+    ]
+  },  
   { path: '/login', name: 'login', component: () => import('../views/Login.vue') },
   {
     path: '/',
@@ -30,8 +39,7 @@ const routes = [
         component: () => import('../views/client/ClientOrder.vue'), 
         meta: { title: 'Order', roles: ['client'] } },
 
-      // LEGEND
-      { path: 'legend',      name: 'legend',      component: () => import('../views/Legend.vue'),      meta: { title: 'Home',      roles: ['admin','client'] } },
+        
 
     ],
   },
@@ -46,6 +54,10 @@ const router = createRouter({
 router.beforeEach((to) => {
   const auth = useAuthStore()                 // declare first
   const home = homeByRole[auth.viewMode]      // undefined if viewMode isn't 'admin' or 'client'
+
+  // public page: let anyone through
+  if (to.name === 'register') return true
+  if (to.name === 'legend') return true
 
   //alert(auth.viewMode)
   if (to.name === 'login') {

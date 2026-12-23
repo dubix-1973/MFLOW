@@ -84,6 +84,11 @@ async function handleLogin()
         </label>
       </div>
 
+      <div class="checkbox-row">
+        <span style="color:#ccc !important;font-size: 11px;padding-right: 5px;">New user ? </span> 
+        <RouterLink style="font-size:11px;color:var(--blueMain)" to="/register">Sign-Up</RouterLink>
+      </div>
+
       <p v-if="errorMessage" class="error-message">{{ errorMessage }}</p>
 
       <BaseButton :disabled="isSubmitting" type="submit" variant="primary" class="submit-btn">

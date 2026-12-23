@@ -27,3 +27,9 @@ export function validateIdentification(value, { required = true } = {}) {
 
   return { valid: true, error: '' }
 }
+
+export function isValidEmail(email) {
+  if (typeof email !== 'string' || email.length > 254) return false
+  return /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/.test(email.trim())
+}
+

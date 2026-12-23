@@ -51,6 +51,21 @@ export const useUsersStore = defineStore('users', {
       }
     },    
 
+    ///var temp = await store.loadSignUpData();    
+    async loadSignUpData() {
+        try
+        {
+          const { data, ok } = await requestApi('mflow/SignupInitData', null, 'GET')
+          if (!ok) {throw new Error('Failed to load user')}        
+          return data;
+        } 
+        catch (error) 
+        {
+          console.error('Failed to load user', error)
+          return null
+        }       
+    },    
+
     ///////////////////////////////////////////    
     /// LOAD USER
     ///////////////////////////////////////////    

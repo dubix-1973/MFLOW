@@ -4,6 +4,7 @@ import { requestApi } from './api'
 
 export const useOptionsStore = defineStore('options', {
   state: () => ({
+    userInitData:null,
     storeCountries: null,
     storeDistributers: null,
     storeMcenters: null,
@@ -27,6 +28,9 @@ export const useOptionsStore = defineStore('options', {
   actions: {
     // call this from any component; it fetches once and every subsequent
     // call (from any component) resolves instantly from cache
+
+
+
     async loadOptions() {
       if (this.isLoaded) return this._asObject()
       if (this._loadingPromise) return this._loadingPromise
