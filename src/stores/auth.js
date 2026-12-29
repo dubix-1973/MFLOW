@@ -33,9 +33,8 @@ const STORAGE_KEY = 'mflow_auth'
 //dubi1010
 
 
-// API BASE URL OPTIONS
-const DEFAULT_API_BASE_URL = 'https://mflow-ds.mis-implants.com'
-const TEST_API_BASE_URL = 'https://mflow-do-dev.mis-implants.com'
+// The API URL is read at runtime from public/config.json
+const CONFIG_URL = `${import.meta.env.BASE_URL}config.json`
 
 const EMPTY_USER = {
   data: null,
@@ -63,8 +62,7 @@ export const useAuthStore = defineStore('auth', {
     isReady: false,
     error: '',
     user: { ...EMPTY_USER },
-    apiBaseUrl: DEFAULT_API_BASE_URL,
-    useTestEnvironment: false,
+    apiBaseUrl: '', // set from config.json
   }),
 
   getters: {
@@ -89,20 +87,27 @@ export const useAuthStore = defineStore('auth', {
       this.viewMode = mode;//this will affect the visibity of some components if the user is an admin or client
     },
 
-    // Call this once, before mounting the app / router
-    initAuth() {
+    async loadConfig() {
+      try {
+        const response = await fetch(CONFIG_URL, { cache: 'no-store' })
+        if (!response.ok) throw new Error(`HTTP ${response.status}`)
+        const config = await response.json()
+        if (!config.apiUrl) throw new Error('apiUrl is missing')
+        this.apiBaseUrl = config.apiUrl.replace(/\/+$/, '')
+      } catch (error) {
+        console.error('Could not load config.json', error)
+        this.error = 'Unable to load the app configuration.'
+      }
+    },
+
+    // Call this once, and await it, before mounting the app / router
+    async initAuth() {
+      await this.loadConfig()
+
       try {
         const raw = localStorage.getItem(STORAGE_KEY)
         if (raw) {
           const saved = JSON.parse(raw)
-
-          // Restore environment selection (even if not logged in)
-          if (typeof saved?.useTestEnvironment === 'boolean') {
-            this.useTestEnvironment = saved.useTestEnvironment
-            this.apiBaseUrl = saved.useTestEnvironment
-              ? TEST_API_BASE_URL
-              : DEFAULT_API_BASE_URL
-          }
 
           if (saved?.user?.token) {
             this.user = saved.user
@@ -118,19 +123,17 @@ export const useAuthStore = defineStore('auth', {
     },
 
     persist() {
-      localStorage.setItem(
-        STORAGE_KEY,
-        JSON.stringify({
-          user: this.user,
-          useTestEnvironment: this.useTestEnvironment,
-        }),
-      )
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ user: this.user }))
     },
 
     async login(email, password) {
       this.error = ''
 
       try {
+        if (!this.apiBaseUrl) {
+          throw new Error('Unable to load the app configuration.')
+        }
+
         const response = await fetch(
           `${this.apiBaseUrl}/mflow/SignIn?u=${encodeURIComponent(email)}&p=${encodeURIComponent(password)}`,
           {
@@ -195,18 +198,34 @@ export const useAuthStore = defineStore('auth', {
       }
     },
 
+    async renewPassword(email) {
+      this.error = ''
+      try {
+        if (!this.apiBaseUrl) {
+          throw new Error('Unable to load the app configuration.')
+        }
+        const response = await fetch(
+          `${this.apiBaseUrl}/mflow/UserResetPass?e=${encodeURIComponent(email)}`,
+          {
+            method: 'POST',
+            headers: { Accept: 'application/json' },
+          },
+        )
+        const responseText = await response.text() //"ok"
+        console.log("forgot res:"+responseText);
+        return true
+      } catch (error) {
+      }finally
+      {
+        return true
+      }
+    },    
+
     logout() {
       this.isAuthenticated = false
       this.error = ''
       this.user = { ...EMPTY_USER }
-      // Keep the environment choice, only clear the user
       this.persist()
-    },
-
-    setUseTestEnvironment(value) {
-      this.useTestEnvironment = Boolean(value)
-      this.apiBaseUrl = this.useTestEnvironment ? TEST_API_BASE_URL : DEFAULT_API_BASE_URL
-      this.persist() // save immediately so a refresh keeps it
     },
   },
 })

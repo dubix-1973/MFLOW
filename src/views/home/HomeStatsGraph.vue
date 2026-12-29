@@ -65,8 +65,6 @@ const getGraphDatesLinePoints = computed(() => {
     return store?.graphDatesLinePoints ?? []
 })
 
-
-
 </script>
 
 
@@ -75,11 +73,13 @@ const getGraphDatesLinePoints = computed(() => {
 
     <div style="font-size:11px;position: relative;" v-if="dataPoints?.length>0">
 
-        <div style="position: absolute;top: -300px;left: 200px;background: #202020;border: solid 5px #ccc;padding: 20px;width: 600px;z-index: 10000;max-height: 300px;overflow: hidden;border-radius: 10px;min-height: 200px;">
-            {{ store.loadedApiStats.AllGraph.StatRecords[0] }}
+        <!-- <div style="position: absolute;top: -300px;left: 200px;background: #202020;border: solid 5px #ccc;padding: 20px;width: 600px;z-index: 10000;max-height: 300px;overflow: hidden;border-radius: 10px;min-height: 200px;"> -->
+            <!-- {{ store.loadedApiStats.AllGraph.StatRecords[0] }} -->
             <!-- store.graphDatesLinePoints= {{ getGraphDatesLinePoints }} -->
              <!-- {{ store.loadedApiStats.AllGraph }} -->
-        </div>
+        <!-- </div> -->
+
+
         <!-- store.loadedStatsData.Graphs[0] = {{ store.loadedStatsData.Graphs[0].StatRecords[0] }} -->
         <!-- ++++ getAllGraphData= {{ getAllGraphData.StatRecords[1] }} -->
 

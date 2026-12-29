@@ -3,8 +3,10 @@
 
   <!-- statusCards = {{ store.statusCards }} -->
 
-  <div class="home-order-cards" v-if="store.cardsList && store.cardsList.length>0">
+   <!-- store.statusCardsData = {{store.statusCardsData}} -->
+   <!-- //SegmentValue -->
 
+  <div class="home-order-cards" v-if="store.statusCardsData && store.statusCardsData.length>0">
     <!-- <CardItem
       v-for="card in store.cardsList"
       :key="card.StatusID"
@@ -19,15 +21,17 @@
       @select="onCardSelect"
     />      -->
 
+
+      <!-- cards===={{ cards }} -->
     <CardItem
       v-for="card in cards"
       :key="card.itemId"
       :item-id="card.itemId"
       :bg-color="card.bgColor"
       :title="card.title"
+      :icon="card.icon"
       :number="getCardTotal(card.itemId)"
       :percent="getCardPCT(card.itemId)"
-      :icon="card.icon"
       :selectable="selectable"
       :selected="selectable ? (selectedItemIds || []).includes(card.itemId) : null"
       @select="onCardSelect"
@@ -52,7 +56,11 @@
 
     onMounted(async () => {
       await Promise.all([
-        store.loadStatusCards()
+        store.loadUserCardsStats()//from api
+        //todo:
+        //fill the cards array according to the status id 
+
+        //store.loadStatusCards()  //from temp file
       ])
     })
 
@@ -91,11 +99,18 @@ function onCardSelect({ itemId, selected }) {
 
 function getCardTotal(id)
 {
-  return store.cardsList.filter(card=>card.StatusID == id)[0].Total;
+  //return store.cardsList.filter(card=>card.StatusID == id)[0].Total;
+
+  return store.statusCardsData.filter(card=>card.SegmentValue == id)[0].RecordCount;
+   //<!-- store.statusCardsData = {{store.statusCardsData}} -->
+   //<!-- //SegmentValue -->
+
+
 }
 function getCardPCT(id)
 {
-  return store.cardsList.filter(card=>card.StatusID == id)[0].PCT;
+  return 100
+  //return store.cardsList.filter(card=>card.StatusID == id)[0].PCT;
 }
 </script>
 

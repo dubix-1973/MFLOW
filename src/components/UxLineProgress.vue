@@ -4,6 +4,7 @@ const props = defineProps({
   items: { type: Array, required: true },
   // index (0-based) of the current step
   currentIndex: { type: Number, default: 0 },
+  disabled: { type: Boolean, default: false},
 })
 
 // 'select' -> index of the clicked step
@@ -22,7 +23,7 @@ function select(index) {
 </script>
 
 <template>
-  <ol class="ux-progress">
+  <ol class="ux-progress" :class="[disabled ? 'disabled':'']">
     <li
       v-for="(item, index) in items"
       :key="item.no"
@@ -71,6 +72,10 @@ function select(index) {
   margin: 0;
   padding: 0 1rem;
   list-style: none;
+}
+.ux-progress.disabled
+{
+  pointer-events: none;
 }
 
 /* every step stretches to fill the line, the last one only takes its circle */

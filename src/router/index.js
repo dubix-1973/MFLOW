@@ -9,7 +9,17 @@ const routes = [
     path: '/',
     component: () => import('../layouts/PublicLayout.vue'),
     children: [
-      { path: 'register',     name: 'register', component: () => import('../views/Register.vue'), meta: { title: 'Register', public: true } },
+      { 
+        path: 'register',name: 'register', component: () => import('../views/Register.vue'), meta: { title: 'Register', public: true } ,
+        beforeEnter: (to) => {
+          const { id, t } = to.query
+          if (id && t) {
+            return { name: 'verify', query: { id, t } }
+          }
+        }        
+      },
+      { path: 'verify',       name: 'verify',   component: () => import('../views/client/EmailVerify.vue'), meta: { title: 'Verify', public: true } },      
+      { path: 'forgot',     name: 'forgot', component: () => import('../views/Forgot.vue'), meta: { title: 'Forgot', public: true } },
       { path: 'legend',      name: 'legend', component: () => import('../views/Legend.vue'),meta: { title: 'Legend',public: true } },
     ]
   },  
@@ -57,7 +67,9 @@ router.beforeEach((to) => {
 
   // public page: let anyone through
   if (to.name === 'register') return true
+  if (to.name === 'forgot') return true
   if (to.name === 'legend') return true
+  if (to.name === 'verify') return true
 
   //alert(auth.viewMode)
   if (to.name === 'login') {

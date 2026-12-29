@@ -9,8 +9,9 @@ import { computed, ref } from 'vue'
 const auth = useAuthStore()
 const router = useRouter()
 
+const emailForgot = ref('')
 const email = ref('Mflow-admin@mis-implants.com')
-const password = ref('madmin123');//('')
+const password = ref('');//('')madmin123
 //const email = ref('')
 //const password = ref('');//('')
 
@@ -34,7 +35,6 @@ async function handleLogin()
   isSubmitting.value = true
   const success = await auth.login(email.value, password.value)
   isSubmitting.value = false
-
   if (success) {
     router.push({ name: homeByRole[auth.viewMode] })////////Redirect according to the user type role
     //router.push({ name: 'home' })
@@ -43,6 +43,26 @@ async function handleLogin()
   } else {
     errorMessage.value = auth.error
   }
+}
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////
+//// FORGOT PASS MODE
+//////////////////////////////////////////////////////////////////////////////////////////////////////
+const isForgotMode = ref(false)
+const forgotScreen = ref("form")//form/sent
+
+async function handleRenew() {
+  if (!emailForgot.value) {
+    //errorMessage.value = 'Please enter your email'
+    return
+  }
+  isSubmitting.value = true
+  const success = await auth.renewPassword(emailForgot.value)
+  isSubmitting.value = false
+  forgotScreen.value = 'sent'
+  if (success) {
+    //router.push({ name: homeByRole[auth.viewMode] })////////Redirect according to the user type role
+  }  
 }
 </script>
 
@@ -65,36 +85,65 @@ async function handleLogin()
         />
   </div>       
 
-  <div class="login-screen" >
-    <form class="login-card" @submit.prevent="handleLogin">
-      <div class="login-brand">
-        <img class="brand-logo" src="/assets/img/logo.svg" alt="" />
-        <!-- <div class="brand-mark mono">P</div><span>Panelio</span> -->
-      </div>
-      <!-- <h2>Sign in to the console</h2> -->
-      <!-- <p class="subtitle">Manage orders, users, and centers from one place.</p> -->
-
-      <FormField v-model="email" label="Email" type="email" placeholder="you@company.com" />
-      <FormField v-model="password" label="Password" type="password" placeholder="••••••••" />
-      
-      <div class="checkbox-row">
+      <!-- <div class="checkbox-row">
         <label class="checkbox-label">
           <input type="checkbox" v-model="useTestEnvironment" @change="auth.setUseTestEnvironment($event.target.checked)" />
           Use test environment
         </label>
-      </div>
+      </div> -->
 
-      <div class="checkbox-row">
-        <span style="color:#ccc !important;font-size: 11px;padding-right: 5px;">New user ? </span> 
-        <RouterLink style="font-size:11px;color:var(--blueMain)" to="/register">Sign-Up</RouterLink>
-      </div>
 
+  <div class="login-screen" >
+    <form class="login-card" @submit.prevent="handleLogin" v-if="!isForgotMode">
+      <div class="login-brand">
+        <img class="brand-logo" src="/assets/img/logo.svg" alt="" />
+      </div>
+      <h2>Sign me in</h2>
+      <FormField v-model="email" label="Email" type="email" placeholder="you@company.com" />
+      <FormField v-model="password" label="Password" type="password" placeholder="••••••••" />
+      <a style="font-size:11px;color:var(--blueMain);cursor: pointer;" @click="isForgotMode=true;forgotScreen='form'">Forgot password?</a>
       <p v-if="errorMessage" class="error-message">{{ errorMessage }}</p>
-
       <BaseButton :disabled="isSubmitting" type="submit" variant="primary" class="submit-btn">
         {{ isSubmitting ? 'Signing in...' : 'Sign in' }}
       </BaseButton>
+      <div class="checkbox-row">
+        <span style="color:#ccc !important;font-size: 11px;padding-right: 5px;">New member ? </span> 
+        <RouterLink style="font-size:11px;color:var(--blueMain)" to="/register">Sign-Up</RouterLink>
+      </div>
     </form>
+
+    <!-- /////////////////////// FORGOT PASS MODE /////////////////////// -->
+    <form class="login-card" @submit.prevent="handleRenew" v-else>
+      <div class="login-brand">
+        <img class="brand-logo" src="/assets/img/logo.svg" alt="" />
+      </div>
+
+      <div v-if="forgotScreen=='form'">
+        <h2>Retrieve password</h2>
+        <FormField v-model="emailForgot" label="Email" type="email" placeholder="you@company.com" />      
+        <div style="color:#fff;font-size: 11px;padding-bottom: 8px;">
+            Please enter the email you signed up with and we'll send you a link to renew password
+        </div>
+        <BaseButton type="submit" variant="primary" class="submit-btn">
+          Renew password
+        </BaseButton>
+        <div class="checkbox-row">
+          <span style="color:#ccc !important;font-size: 11px;padding-right: 5px;">New member ? </span> 
+          <RouterLink style="font-size:11px;color:var(--blueMain)" to="/register">Sign-Up</RouterLink>
+        </div>
+      </div>
+      <div v-if="forgotScreen=='sent'">
+        <h2>An email has been sent to reset your password</h2>
+        <h3>please click the reset link</h3>
+      </div>
+
+      <div class="checkbox-row">
+        <a style="font-size:11px;color:var(--blueMain);cursor: pointer;" @click="isForgotMode=false;">Back to Login</a>
+      </div>
+
+    </form>
+
+
   </div>
 </template>
 
@@ -106,21 +155,19 @@ async function handleLogin()
     z-index: 100;
     width: 100%;
     height: 100%;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 
-  min-height: 100vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  /* background-color: #0c0e12; */
-  background-attachment: fixed;
-  /* background-image: linear-gradient(180deg, #F8FAFC, #bac8d7); */
-  /* background: linear-gradient(180deg, #F8FAFC 0%, #bac8d7 100%); */
-  min-height: 100vh;
-  background-size: cover;
-  background-repeat: no-repeat;
-  background: rgba(0,0,0,0.5);
-
+    /* background-color: #0c0e12; */
+    background-attachment: fixed;
+    /* background-image: linear-gradient(180deg, #F8FAFC, #bac8d7); */
+    /* background: linear-gradient(180deg, #F8FAFC 0%, #bac8d7 100%); */
+    min-height: 100vh;
+    background-size: cover;
+    background-repeat: no-repeat;
+    background: rgba(0,0,0,0.5);
   /* background: var(--bg);
   background-image: radial-gradient(circle at 20% 20%, rgba(245, 166, 35, 0.06), transparent 40%); */
 }
@@ -165,11 +212,18 @@ async function handleLogin()
   font-size: 14px;
 }
 
-h2 {
-  font-size: 19px;
+.login-screen h2 {
+  font-size: 19px;line-height: 22px;
   margin-bottom: 6px;
+  color: #fff;
+  padding-bottom: 10px;
 }
-
+.login-screen h3 {
+  font-size: 14px;
+  color: #fff;
+  padding-bottom: 10px;
+  opacity: 0.8;
+}
 .subtitle {
   font-size: 13px;
   color: var(--text-secondary);

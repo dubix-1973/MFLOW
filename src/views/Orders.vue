@@ -218,6 +218,7 @@ function onReloadListAndShowOrder(newOrderID)
     <!-- {{ store.doctorsList[0] }}
     { "ID": 1429, "Name": "Jose Navarro" } -->
     
+    <!-- {{ auth.user.data.userID }} -->
     <HomeOrdercards 
       :selectable="true"
       v-model:selected-item-ids="selectedStatusIds"

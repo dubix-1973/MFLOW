@@ -16,6 +16,17 @@
     const orderData = computed(() => orderStore.orderData);
     const order = computed(() => orderData.value?.Order?.Order)
 
+
+    //const SurgeonOpts = computed(() => orderData.value?.Order?.Surgeons);
+    const SurgeonOpts = computed(() =>
+    (orderData.value?.Order?.Surgeons ?? [])
+        .filter(({ first_name, last_name }) => first_name || last_name)
+        .map((surgeon) => ({
+            ...surgeon,
+            full_name: [surgeon.first_name, surgeon.last_name].filter(Boolean).join(' '),
+        }))
+    );
+
     //const orderUserData = computed(() => orderStore.ordeData);
     // const orderOrderData = computed(() => orderStore.ordeData.Order);
 
@@ -97,6 +108,24 @@
                             border-color="#334155">   
                         </UxAutocomplete>                         
                     </div>
+                    
+                    <!-- {{ orderData.Order.Surgeons }} -->
+                    <!-- orderData.Order.IsClinic == {{ orderData.Order.User.IsClinic }} -->
+                    <!-- {{ orderData.Order.Surgeons }} -->
+                    <!-- {{ orderData.Order.Order.ClinicDoctorID }} -->
+                    <!-- orderData.Order.User = {{ orderData.Order.User }} -->
+                    <div v-if="orderData.Order.User.IsClinic">
+                        <UxAutocomplete
+                            label="Dentist"
+                            v-model="orderData.Order.Order.ClinicDoctorID"
+                            placeholder="Select..."
+                            variant="filled"
+                            :options="SurgeonOpts"
+                            label-key="full_name"
+                            value-key="id">
+                        </UxAutocomplete>
+                    </div>
+
                     <div>
                         <!-- PATIENT IDENTIFICATION FL|LN|DD|MM|YYYY -->
                         <UxIdentification 

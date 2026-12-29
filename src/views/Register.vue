@@ -1,14 +1,15 @@
 <script setup>
 import { isValidEmail } from '@/utils/appUtils'
-
-import { useRoute } from 'vue-router'
 import { requestApi } from '@/stores/api'
 import { computed, ref ,onMounted, watchEffect } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useAuthStore } from '@/stores/auth'
 import { useOptionsStore } from '@/stores/options'
 import { useUsersStore } from '@/stores/users'
+
+import { useRoute, useRouter } from 'vue-router'
 const route = useRoute()
+const router = useRouter()
 
 import UxPill   from '@/components/UxPill.vue'
 import UxPillAnimated   from '@/components/UxPillAnimated.vue'
@@ -25,7 +26,7 @@ import FormField from '@/components/FormField.vue'
 import BaseButton from '@/components/BaseButton.vue'
 import Orders         from '@/views/Orders.vue'
 import { 
-        Crown,BadgeCheck,Contact,MapPin,Toolbox,BellRing,ArrowRight,UserPlus,Hospital,User,ShieldCheck,Ship,
+        Check,Crown,BadgeCheck,Contact,MapPin,Toolbox,BellRing,ArrowRight,ArrowLeft,UserPlus,Hospital,User,ShieldCheck,Ship,Ellipsis,
         Trash2,TriangleAlert, RefreshCcw, Archive, CircleDot } from 'lucide-vue-next'
 
 const auth = useAuthStore()
@@ -174,9 +175,19 @@ const password1 = ref('')
 const password2 = ref('')
 const isPassStrengthValid = ref(false)
 
-onMounted(async () => {
-  newUser.value = await usersStore.loadSignUpData()
-  newUser.value.User.IsClinic = false
+onMounted(async () => 
+{
+    //when calling the page like this: http://localhost:5173/register?id=253&t=e000e08d650147b5ae60f1e9a8be6e37 the url is not redireting:
+    console.log(route.name, route.query, router.hasRoute('verify'))
+    const { id, t } = route.query
+    if (id && t) {
+        router.push({ name: 'verify',query: {id:id,t:t} })
+    }else
+    {
+        //normal register 
+        newUser.value = await usersStore.loadSignUpData()
+        newUser.value.User.IsClinic = false
+    }
 })
 
 const userType = ref(0)
@@ -227,11 +238,13 @@ const role = ref('doctor')
 
 const userData = computed(() => newUser.value);
 const dentists = ref([
-    {id:-1,clinic_user_id:-1,first_name:'',last_name:'',active:true}
+    //{id:-1,clinic_user_id:-1,first_name:'',last_name:'',active:true}
+    {first_name:'',last_name:''}
 ]) 
 function addDentist() {
   if (dentists.value.length < 5 && dentistsValid.value) {
-    dentists.value.push({ id: -1, clinic_user_id: -1, first_name: '', last_name: '', active: true })
+    //dentists.value.push({ id: -1, clinic_user_id: -1, first_name: '', last_name: '', active: true })
+    dentists.value.push({ first_name: '', last_name: ''})
   }
 }
 const dentistsValid = computed(() => 
@@ -261,17 +274,50 @@ const canGoToNextStep = computed(() =>
     //steps.value[step.value].isCompleted == true
 )
 
-function goToNextStep_Clicked()
+function goBackStep_Clicked()
 {
+    if(step.value>0){step.value--;}
+}
+
+
+const isSaving = ref(false)
+async function goToNextStep_Clicked()
+{
+    //todo
+    //check email link that should activate account 
+    //https://mflow-ds.mis-implants.com/mflow/SignupActivate?id=253&t=e000e08d650147b5ae60f1e9a8be6e37
+    //server returns error ????
+    //// Ami2026!   sharbaky@zahav.net.il
+
     steps.value[step.value].showErros = !steps.value[step.value].isCompleted //show errors after click
-    if(canGoToNextStep.value==false) return;
-        
-    //:disabled="!canGoToNextStep"
-    //check if the current step has erros and if yes, change it to showErros=true
+    if(canGoToNextStep.value==false) return;        
     if(step.value<2){
         step.value++;        
     }else{        
-        alert("saving");//if all steps valid:
+        isSaving.value = true
+        // test ui
+            // alert("saving");//if all steps valid:
+            // step.value=3
+            // return
+
+        newUser.value.User.Pass = password1.value //add the password
+        const submit_data = {User: newUser.value.User,ClinicSurgeons:dentists.value}
+        const { data, ok } = await requestApi('mflow/SignupInitData', submit_data, 'POST')
+        try
+        {
+            console.log("res >>> ", data);
+            if (data === "User created successfully") {
+                step.value=3
+            } 
+            else if (data === "User with the same email already exists") {
+                alert(data)
+                return
+            }
+        } catch (error) {
+            console.error('[err] Failed to create user', error)
+        } finally {
+        }        
+
     }
 }
 
@@ -354,6 +400,8 @@ watchEffect(() => {
     steps.value[1].isCompleted = step2problems.value.errList?.length === 0
     steps.value[2].isCompleted = step3problems.value.errList?.length === 0
 })
+
+
 </script>
 
 <template>    
@@ -380,7 +428,7 @@ watchEffect(() => {
                 </div>
 
                 <div class="progressComp">
-                    <UxLineProgress :items="steps" :current-index="step" @select="onSelect">
+                    <UxLineProgress :items="steps" :disabled="step===3" :current-index="step" @select="onSelect">
                     </UxLineProgress>                    
                     <!-- <template #completed="{ item }"><CheckIcon /></template>
                     <template #pending="{ item }"><span>In progress</span></template> -->
@@ -456,7 +504,7 @@ watchEffect(() => {
                     </SectionCard>
                 </div>
                 
-                <div class="card2cols" v-if="step==1">
+                <div class="card2cols" v-else-if="step==1">
                     <SectionCard>
                         <template #icon><Ship :size="13"></Ship></template>
                         <template #title>Delivery adress for the MGUIDE</template>   
@@ -551,7 +599,7 @@ watchEffect(() => {
                 </div>
 
                 <!-- /////////////////////////////////// STEP 3 //////////////////////////////////////////// -->
-                <div class="sectionWrap" v-if="step==2">
+                <div class="sectionWrap" v-else-if="step==2">
                     <SectionCard >
                         <template #icon><ShieldCheck :size="13"></ShieldCheck></template>
                         <template #title>Security Setup</template>
@@ -599,12 +647,34 @@ watchEffect(() => {
                         </div>
                     </SectionCard>           
                 </div>    
-                
-                <div style="display: flex; width: 50%; margin: auto">
-                    <div style="display: inline-flex; margin-left: auto;">
-                        <UxButton @click="goToNextStep_Clicked()" theme="blue" >
-                            {{ step < 2 ? 'Next':'Sign Up' }}
-                            <template #iconR><ArrowRight :size="16"  /></template>
+
+                <!-- /////////////////////////////////// STEP 4 - AFTER SUBMIT  //////////////////////////////////////////// -->
+                <div class="sectionWrap" v-else-if="step==3">
+                    <SectionCard>
+                        <template #icon><Check :size="13"></Check></template>
+                        <template #title>Your account has been created successfully</template>
+                        <div class="section1cols" style="margin:0 auto;padding:0px 20px 20px 20px;width: 100%;">
+                            <!-- loc('account_created_suc') -->
+                            <!-- loc('email_sent_to_you') -->
+                            <!-- loc('click_ver_code') -->                             
+                             An email has been sent to you.
+                             <br/>
+                             please click the verification link
+                        </div>
+                    </SectionCard>
+                </div>
+
+                <div style="display: flex; width: 50%; margin: auto" v-if="step<3">
+                    <div style="display: inline-flex; margin-left: auto;gap: 12px;">
+                        <UxButton @click="goBackStep_Clicked()" theme="light" v-if="step>0" :disabled="isSaving">
+                            Back <template #icon><ArrowLeft :size="16"  /></template>
+                        </UxButton>                        
+                        <UxButton @click="goToNextStep_Clicked()" theme="blue" :disabled="isSaving">
+                            {{isSaving ? 'Saving' :  step < 2 ? 'Next':'Sign Up' }}
+                            <template #iconR>
+                                <ArrowRight :size="16" v-if="isSaving==false" />
+                                <Ellipsis :size="16" v-else />
+                            </template>
                         </UxButton>                        
                     </div>
                 </div>
@@ -781,7 +851,13 @@ watchEffect(() => {
         border: solid 1px var(--danger);
         padding: 1px 4px;
         border-radius: 4px;
+        animation: fadeIn 0.4s ease-in-out forwards;
+        position: relative;
     }
+    @keyframes fadeIn {
+        from {opacity: 0;top: 5px;}
+        to {opacity: 1;top: 0px;}
+    }    
 
 
     @media (max-width: 560px) {

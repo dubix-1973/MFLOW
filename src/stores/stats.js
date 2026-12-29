@@ -3,6 +3,7 @@ import { seededRandom, pick }             from './mockUtils'
 import { requestApi ,requestApiFile }     from './api'
 import { getNiceScale,getDateAxisPoints } from '@/utils/chartScale'
 import { useAuthStore }                   from './auth'
+const auth = useAuthStore()
 
 //import tempStatusCardsData from '@/data/order_status_cards2.json'
 
@@ -10,6 +11,7 @@ import { useAuthStore }                   from './auth'
 import rawData from '@/data/order_status_cards2.json?raw' //STATUS CARDS
 
 import rawStatsData from '@/data/gr_full.json?raw'
+import { AlertCircle } from 'lucide-vue-next'
 //import rawDatesData from '@/data/orders_mcenters_365_dates.json?raw'
 
 /*
@@ -79,8 +81,13 @@ export const useStatsStore = defineStore('stats', {
       //console.log("scale.ticks==="+scale.ticks) // e.g. [0, 60, 120, 180, 240, 300] — one per gridline
 
     },
+
+
+
     async loadStatusCards() 
-    {
+    {      
+      var uid = auth.user.data.userID;//user id
+
       this.statusCardsData = JSON.parse(rawData);////this.tempStatusCardsData;      
       const allowedStatusIds = [1,12,2,3,4,22,5] // whichever IDs you want      
       const filteredCards = this.statusCardsData.StatusCards.filter(card =>
@@ -107,9 +114,36 @@ export const useStatsStore = defineStore('stats', {
       //   this.loading = false
       // }
     },
+    
 
+    ////////////////////////////////////////////////////////////////////////////////
+    ////////////////////////////////////////////////////////////////////////////////
+    ////////////////////////////////////////////////////////////////////////////////
+    async loadUserCardsStats()
+    {
+      var payload = 
+      {
+        UiSection: 3, 
+        UserID:-1, //-1 will return all results 
+        StatMetricId : 1,   //1 ORDERS //2 USERS
+        StatSegmentId : 1,  //1 MCENTER //2 Country
+        TimePeriod: 5,      //1=30days/2=90days/3=last 35/5=all time/4= specific year
+        Year:2026
+      }
+      try 
+      {
+        const { data, ok } = await requestApi('api/stats', payload, 'POST')///<<<<< ON SERVER CHECK mid and token
+        if (!ok) {throw new Error('Failed to load')}
+        this.statusCardsData = data.Segments.StatRecords;                
+        console.log("[loadUserCardsStats] => "+this.statusCardsData);
+      }
+      catch(ERR){
+        //alert(ERR)
+      }
+      finally{}
+    },
 
-    async loadStatsDataFromApi(UiSectionType) 
+    async loadStatsDataFromApi(UiSectionType)
     {
       var payload = {...this.statsRequestPayload};
       // {
